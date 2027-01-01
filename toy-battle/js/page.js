@@ -3,6 +3,7 @@
 import { $, el } from '../../commun/salon.js';
 import { baisserRideau } from '../../commun/rideau.js';
 import { ouvrirTable } from '../../commun/table.js';
+import { installerPhotos, photoTerrain, photosTroupes } from './images.js';
 import { SYMBOLES, decrireLieu, dessinerPlateau, nomForce, nomTroupe } from './plateau.js';
 import { EFFETS, TROUPES, cibles, peutPiocher, posesPossibles, regles } from './regles.js';
 import { TERRAINS, terrainDe } from './terrains.js';
@@ -146,10 +147,13 @@ function ligneCamp(element, vue, camp) {
 function dessinerSupport(vue) {
   const utile = table.aMoi && peutPoser(vue);
   $('support').className = table.camp === 0 ? 'bleue' : 'rouge';
+  const photos = photosTroupes();
   $('support').replaceChildren(...[...vue.main].sort((a, b) => a.force - b.force || a.id - b.id).map((piece) => {
     const b = el('button', { type: 'button', className: 'piece', donnees: { force: piece.force, piece: piece.id } },
-      el('span', { className: 'symbole' }, piece.gelee ? '❄' : SYMBOLES[piece.force]),
-      el('strong', {}, nomForce(piece.force)));
+      el('span', { className: 'symbole' }, piece.gelee ? '❄'
+        : (photos.has(piece.force) ? el('img', { src: photos.get(piece.force), alt: '' }) : SYMBOLES[piece.force])),
+      el('strong', {}, nomForce(piece.force)),
+      el('span', { className: 'nom' }, TROUPES[piece.force].nom));
     b.setAttribute('aria-label', nomTroupe(piece.force) + (piece.gelee ? ', gelée pour ce tour' : ''));
     b.setAttribute('aria-pressed', String(piece.id === choisie));
     b.title = TROUPES[piece.force].effet;
@@ -195,6 +199,8 @@ function actualiser() {
     actifs: lieuxActifs(vue),
     recents: vue.journal.filter((e) => e.lieu && e.camp !== camp && e.tour >= vue.tour - 1).map((e) => e.lieu),
     depuis: etape?.depuis ?? null,
+    troupes: photosTroupes(),
+    fond: photoTerrain(vue.terrain),
   });
   dessinerSupport(vue);
   $('info').textContent = texteInfo(vue);
@@ -270,4 +276,5 @@ $('recommencer').addEventListener('click', () => {
   if (window.confirm('Abandonner la partie en cours et en commencer une autre ?')) table.recommencer();
 });
 
+installerPhotos(() => { if (table.ouverte) actualiser(); });
 table.lancer();

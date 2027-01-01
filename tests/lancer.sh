@@ -52,6 +52,7 @@ puissance_4 distance
 bataille_navale telephones
 bataille_navale sur-place
 toy_battle accueil
+toy_battle photos
 regles
 FIN
 echo "Tous les essais sont passes."

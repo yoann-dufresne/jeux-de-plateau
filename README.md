@@ -39,6 +39,7 @@ Modules JavaScript servis tels quels, sans compilation ni dépendance à install
 | `commun/rideau.js` | écran de passage quand l'appareil change de mains |
 | `commun/vendor/` | PeerJS 1.5.5 (MIT), avec les licences |
 | `bataille-navale/`, `puissance-4/`, `toy-battle/` | un dossier par jeu : `js/regles.js` (règles seules), `js/page.js` (interface) |
+| `toy-battle/js/` | aussi `plateau.js` et `decor.js` (dessin), `images.js` (photos du joueur, gardées dans son navigateur) |
 
 ### Ajouter un jeu
 
@@ -53,6 +54,21 @@ La bataille navale a son propre échange (`bataille-navale/js/partie.js`) : chaq
 Adaptation personnelle et non officielle du jeu de Paolo Mori et Alessandro Zucchini, édité par Repos Production.
 Aucun dessin ni texte de l'éditeur n'est repris : les noms des troupes et des terrains, les explications et les
 dessins sont les nôtres. Les forces, effets, liaisons entre bases et médailles sont ceux du jeu.
+
+### Apparence
+
+Les dessins du site sont les nôtres (`toy-battle/js/plateau.js` et `decor.js`). Pour jouer avec l'apparence de
+son propre exemplaire, « Mes photos du jeu », sur l'accueil du jeu, accepte des photos des troupes et des
+plateaux. Elles restent dans le navigateur (IndexedDB) : elles ne sont ni envoyées à l'adversaire ni ajoutées
+au dépôt. Pour un plateau, on touche un à un les lieux demandés sur la photo, et le jeu s'y cale.
+
+Les visuels officiels ne sont pas dans ce dépôt. Repos Production les propose sur sa
+[page presse](https://www.rprod.com/en/press/toy-battle), sans licence de réutilisation, et ses
+[conditions générales](https://www.rprod.com/en/general-conditions-of-use) (section III, consultées le
+1er janvier 2027) interdisent de les reproduire ou de les diffuser sans son accord écrit (contact :
+info@rprod.com). Posséder le jeu n'autorise pas à les publier sur un site ouvert à tous.
+
+### Règles
 
 Sources : le [livret officiel](https://cdn.svc.asmodee.net/production-rprod/storage/games/toy_battle/rules/toy-en01-rules-1744030094a4kQo.pdf)
 pour les règles, l'[aide de Board Game Arena](https://en.boardgamearena.com/doc/Gamehelptoybattle) pour les effets. Les

@@ -12,7 +12,7 @@ body > header, #partie { max-width: 980px; }
 
 #table { display: grid; gap: 12px; justify-content: center; }
 #zone-plateau { width: min(100vw - 24px, 480px, (100vh - 300px) * 0.63); min-width: 270px; margin: 0 auto; }
-#plateau { display: block; width: 100%; height: auto; user-select: none; }
+#plateau { display: block; width: 100%; height: auto; user-select: none; border-radius: 14px; box-shadow: 0 6px 20px #0008; }
 #commandes { min-width: 0; }
 
 /* ---------- Camps ---------- */
@@ -41,34 +41,59 @@ body > header, #partie { max-width: 980px; }
 .terrain-volcan { --sol: #6b4636; --chemin: #d8b88c; }
 .terrain-cimetiere { --sol: #33524b; --chemin: #a9a394; }
 .terrain-iles { --sol: #23679a; --chemin: #c99a5b; }
-.terrain-station { --sol: #4a4a60; --chemin: #9fb6d6; }
+.terrain-station { --sol: #34344e; --chemin: #9fb6d6; }
 .terrain-tranchees { --sol: #b98f4e; --chemin: #6e4e2c; }
 
-#plateau text { text-anchor: middle; font-family: system-ui, sans-serif; pointer-events: none; }
+svg[class^="terrain-"] text { text-anchor: middle; font-family: system-ui, sans-serif; pointer-events: none; }
 
 .sol { fill: var(--sol); }
-.bord-chemin { stroke: #0005; stroke-width: 4; stroke-linecap: round; }
-.chemin { stroke: var(--chemin); stroke-width: 2.6; stroke-linecap: round; }
+.bord-chemin { stroke: #0006; stroke-width: 4.6; stroke-linecap: round; }
+.chemin { stroke: var(--chemin); stroke-width: 3.2; stroke-linecap: round; }
+.pointilles { stroke: #0003; stroke-width: 0.6; stroke-linecap: round; stroke-dasharray: 1.2 2.6; }
 
-.medaille { fill: var(--medaille); stroke: #6b4a00; stroke-width: 0.7; }
-.medaille.prise { fill: none; stroke: #0006; stroke-dasharray: 1 1; }
+/* Decor */
+.feuillage { fill: #2f5c35; }
+.feuillage.clair { fill: #6a9a52; }
+.terrain-cimetiere .feuillage { fill: #1f3a36; }
+.terrain-cimetiere .feuillage.clair { fill: #35574e; }
+.petale { fill: #f6f1e4; }
+.coeur { fill: #f2b63c; }
+.vague { fill: none; stroke: #fff6; stroke-width: 0.8; stroke-linecap: round; }
+.bouee { fill: none; stroke: #f6f1e4; stroke-width: 1.5; }
+.bouee.bandes { stroke: #e8663f; stroke-dasharray: 4.1 4.1; }
+.nuage { fill: #ffffff45; }
+.rocher { fill: #0000004d; stroke: #fff2; stroke-width: 0.4; }
+.braise { fill: #ff9b3d; }
+.tombe { fill: #8f9c99; stroke: #0007; stroke-width: 0.5; }
+.gravure { fill: none; stroke: #0007; stroke-width: 0.6; }
+.sable { fill: #e3c88d; }
+.astre { fill: #fff9d8cc; }
+.sac { fill: #d9bd85; stroke: #6e4e2c; stroke-width: 0.5; }
+
+.medaille { fill: var(--medaille); stroke: #6b4a00; stroke-width: 0.6; stroke-linejoin: round; }
+.medaille.prise { fill: #0002; stroke: #0006; stroke-dasharray: 1 0.8; }
 
 .lieu { cursor: pointer; }
 .lieu:focus { outline: none; }
-.base { fill: #cfd4d8; stroke: #3b444b; stroke-width: 0.8; }
+.ombre { fill: #0006; }
+.zone { fill: transparent; }
+.base { fill: #d9dde0; stroke: #3b444b; stroke-width: 0.8; }
 .base.speciale { fill: #f3e3b3; stroke: #b0571b; stroke-width: 1.3; stroke-dasharray: 2.4 1; }
 .signe { font-size: 7px; font-weight: 700; fill: #8a3d0c; }
 .rappel-signe { font-size: 4.6px; font-weight: 700; fill: #fff; paint-order: stroke; stroke: #8a3d0c; stroke-width: 1.4; }
 .filtre { font-size: 4.8px; font-weight: 700; fill: #fff; paint-order: stroke; stroke: #7a2d00; stroke-width: 1.5; }
 
-.qg { fill: var(--camp); stroke: #fff; stroke-width: 1; }
-.nom-qg { font-size: 6px; font-weight: 700; fill: #fff; }
+.mat { stroke: #f6f1e4; stroke-width: 1; }
+.drapeau { fill: var(--camp); stroke: #fff; stroke-width: 0.6; }
+.qg { fill: var(--camp); stroke: #fff; stroke-width: 1; stroke-linejoin: round; }
+.nom-qg { font-size: 6px; font-weight: 800; fill: #fff; }
 
-.troupe rect { fill: var(--camp); stroke: #fff; stroke-width: 0.8; }
-.troupe .symbole { font-size: 6px; }
-.troupe .force { font-size: 6.6px; font-weight: 800; fill: #fff; }
+.socle-jeton { fill: var(--camp); stroke: #fff; stroke-width: 0.9; }
+.troupe .symbole { font-size: 8.6px; }
+.pastille { fill: #fff; stroke: var(--camp); stroke-width: 0.9; }
+.troupe .force { font-size: 6px; font-weight: 800; fill: #111; }
 .pile { fill: #111c; stroke: #fff; stroke-width: 0.4; }
-.compte { font-size: 3.6px; fill: #fff; }
+.compte { font-size: 3.8px; fill: #fff; }
 
 .halo { fill: none; stroke: none; stroke-width: 1.2; }
 .lieu.recent .halo { stroke: #ffffffb0; stroke-dasharray: 1.5 1.5; }
@@ -80,24 +105,29 @@ body > header, #partie { max-width: 980px; }
 
 /* ---------- Support et boutons ---------- */
 
-#support { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; min-height: 58px; }
+#support { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; min-height: 78px; }
 
 .piece {
   display: grid;
   justify-items: center;
-  width: 44px;
-  padding: 4px 0;
+  align-content: start;
+  width: 66px;
+  padding: 3px 0;
   border: 2px solid #fff8;
   background: var(--camp);
   color: #fff;
-  line-height: 1.15;
+  line-height: 1.1;
+  box-shadow: 0 3px 0 #0007;
 }
 
-#support.bleue .piece { border-radius: 16px; }
-#support.rouge .piece { border-radius: 4px; }
+#support.bleue .piece { border-radius: 18px; }
+#support.rouge .piece { border-radius: 6px; }
 .piece:disabled { opacity: 0.75; }
 .piece[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); transform: translateY(-3px); }
-.piece .symbole { font-size: 1.15rem; }
+.piece .symbole { display: grid; place-items: center; height: 36px; font-size: 1.6rem; }
+.piece img { width: 36px; height: 36px; object-fit: cover; border-radius: inherit; }
+.piece strong { font-size: 1.1rem; }
+.piece .nom { font-size: 0.6rem; }
 
 #info { min-height: 2.8em; margin: 6px 0; text-align: center; font-size: 0.9rem; }
 
@@ -113,6 +143,26 @@ footer { max-width: 900px; margin: 20px auto 0; }
   #table { grid-template-columns: auto minmax(280px, 400px); align-items: start; gap: 24px; }
   #zone-plateau { width: min(480px, max(320px, (100vh - 220px) * 0.6)); }
 }
+
+/* ---------- Photos du joueur ---------- */
+
+#mes-images { margin-top: 20px; text-align: left; }
+#mes-images ul { list-style: none; padding: 0; display: grid; gap: 8px; }
+#mes-images li, .photo-terrain { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+#mes-images .apercu { display: grid; place-items: center; width: 40px; height: 40px; font-size: 1.4rem; }
+#mes-images .apercu img { width: 40px; height: 40px; object-fit: cover; border-radius: 6px; }
+#mes-images .titre { flex: 1; }
+#mes-images .choisir { padding: 4px 10px; border: 1px solid var(--bord); border-radius: 8px; cursor: pointer; }
+#mes-images .choisir:focus-within { outline: 3px solid var(--accent); }
+#mes-images input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+#mes-images button { padding: 4px 10px; }
+
+#reperage { position: fixed; inset: 0; z-index: 10; overflow: auto; padding: 10px; background: var(--fond); text-align: center; }
+#reperage p { margin: 4px 0; }
+.reperage-vues { display: flex; gap: 12px; justify-content: center; align-items: flex-start; }
+#schema { width: min(30vw, 240px); height: auto; }
+#releve { width: min(64vw, 520px); height: auto; max-height: calc(100vh - 150px); touch-action: manipulation; cursor: crosshair; }
+#releve circle { fill: var(--accent); stroke: #000; }
 
 @media (prefers-reduced-motion: reduce) {
   .lieu.actif .halo { animation: none; }

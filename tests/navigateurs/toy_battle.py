@@ -90,6 +90,91 @@ def sur_place(navigateur, url, terrains, options, prefixe):
         page.context.close()
 
 
+def photos(navigateur, url, options):
+    etape("photos du joueur : une troupe et un terrain, gardes apres rechargement, puis retires")
+    page = ouvrir(navigateur, "photos", url, **options)
+    page.click("#mes-images summary")
+
+    # Faute d'exemplaire, les "photos" sont des copies d'ecran de nos propres dessins.
+    page.click("#duo")
+    plateau = page.locator("#plateau").screenshot()
+    support = page.locator(".piece").first.screenshot()
+    page.click("#quitter")  # rien n'est joue : pas de confirmation
+
+    page.locator("#photo-7").set_input_files({"name": "sept.png", "mimeType": "image/png", "buffer": support})
+    expect(page.locator("#mes-images .apercu img")).to_have_count(1)
+    page.locator("#photo-1").set_input_files({"name": "faux.png", "mimeType": "image/png", "buffer": b"pas une image"})
+    expect(page.locator("#etat-photos")).to_contain_text("Impossible")
+
+    photo = {"name": "plateau.png", "mimeType": "image/png", "buffer": plateau}
+    page.locator("#photo-terrain").set_input_files(photo)
+    page.click("#abandonner")
+    expect(page.locator("#reperage")).to_have_count(0)
+    expect(page.locator("#retirer-terrain")).to_be_hidden()
+
+    page.locator("#photo-terrain").set_input_files(photo)
+    expect(page.locator("#schema .lieu.actif")).to_have_count(1)  # la photo est lue en differe
+    total = page.locator("#schema .lieu").count()
+    attendus = {}
+    for n in range(total):
+        expect(page.locator("#consigne")).to_contain_text(f"({n + 1} sur {total})")
+        entoure = page.locator("#schema .lieu.actif")
+        nom = entoure.get_attribute("data-lieu")
+        halo = entoure.locator(".halo")
+        x, y = float(halo.get_attribute("cx")), float(halo.get_attribute("cy"))
+        attendus[nom] = ((x + 1) * 100 / 102, (y + 1) * 100 / 102)
+        # Le meme endroit sur la "photo" (le plateau, de -1 a 101) que sur le schema.
+        ou = page.locator("#releve").evaluate("""(svg, [x, y]) => {
+            const { width, height } = svg.viewBox.baseVal;
+            const p = new DOMPoint((x + 1) / 102 * width, (y + 1) / 165 * height).matrixTransform(svg.getScreenCTM());
+            return [p.x, p.y];
+        }""", [x, y])
+        page.mouse.click(*ou)
+        if n == 2:
+            capture(page, "toy-photos-reperage")
+            page.click("#annuler-point")
+            expect(page.locator("#consigne")).to_contain_text(f"({n + 1} sur {total})")
+            page.mouse.click(*ou)
+    expect(page.locator("#reperage")).to_have_count(0)
+    expect(page.locator("#retirer-terrain")).to_be_visible()
+    capture(page, "toy-photos-accueil")
+    sans_debord(page)
+
+    page.reload()
+    page.click("#mes-images summary")
+    expect(page.locator("#mes-images .apercu img")).to_have_count(1)
+    expect(page.locator("#retirer-terrain")).to_be_visible()
+    page.click("#duo")
+    expect(page.locator("#plateau.photo > image")).to_have_count(1)
+    tourne = "rouge" in page.locator("#camp-mien").get_attribute("class")  # terrain vu de l'autre cote
+    for nom, (x, y) in attendus.items():
+        if tourne:
+            x, y = 100 - x, 100 * 165 / 102 - y
+        zone = page.locator(f'#plateau [data-lieu="{nom}"] .halo')
+        ecart = abs(float(zone.get_attribute("cx")) - x) + abs(float(zone.get_attribute("cy")) - y)
+        assert ecart < 2, f"lieu {nom} mal place sur la photo : {ecart:.1f}"
+    hasard = random.Random(5)
+    for coup in range(40):
+        if fini(page):
+            break
+        if page.locator("#passer").is_visible():
+            page.click("#passer")
+            page.click("#lever")
+        agir(page, hasard)
+    capture(page, "toy-photos-partie")
+    sans_debord(page)
+
+    page.once("dialog", lambda d: d.accept())
+    page.click("#quitter")
+    page.once("dialog", lambda d: d.accept())
+    page.click("#tout-retirer")
+    expect(page.locator("#mes-images .apercu img")).to_have_count(0)
+    expect(page.locator("#retirer-terrain")).to_be_hidden()
+    page.click("#duo")
+    expect(page.locator("#plateau.photo")).to_have_count(0)
+    page.context.close()
+
+
 def a_distance(chrome, autre, url, options_hote, options_invite, prefixe):
     etape(f"a distance ({prefixe}) : partie entiere, rechargements, action perdue, revanche")
     hasard = random.Random(4)
@@ -176,13 +261,15 @@ def a_distance(chrome, autre, url, options_hote, options_invite, prefixe):
 def main():
     racine = servir()
     url = racine + "toy-battle/"
-    parties = sys.argv[1:] or ["accueil", "terrains-1", "terrains-2", "distance"]
+    parties = sys.argv[1:] or ["accueil", "photos", "terrains-1", "terrains-2", "distance"]
     bureau = {"viewport": {"width": 1280, "height": 800}}
     with sync_playwright() as p:
         pixel, iphone = (dict(p.devices[d]) for d in ("Pixel 5", "iPhone 12"))
         chrome = p.chromium.launch(args=ARGS_CHROMIUM)
         if "accueil" in parties:
             accueil(chrome, racine)
+        if "photos" in parties:
+            photos(chrome, url, bureau)
         if "terrains-1" in parties:
             sur_place(chrome, url, TERRAINS[:4], bureau, "bureau")
         if "terrains-2" in parties:

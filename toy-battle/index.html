@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com; base-uri 'none'; form-action 'self'">
+  <meta name="referrer" content="no-referrer">
+  <title>Toy Battle</title>
+  <meta name="description" content="Adaptation personnelle du jeu Toy Battle, à deux sur le même appareil ou à distance.">
+  <link rel="icon" href="icone.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../commun/style.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <a href="../">Tous les jeux</a>
+    <h1>Toy Battle</h1>
+  </header>
+
+  <noscript><p>Ce jeu a besoin de JavaScript.</p></noscript>
+
+  <main id="accueil" hidden>
+    <p>Prenez le QG adverse, ou gagnez assez de médailles en entourant les régions.</p>
+    <div class="reglages">
+      <label>Terrain <select id="terrain"></select></label>
+      <label>Effets des bases spéciales <input type="checkbox" id="speciales" checked></label>
+      <p class="note" id="effet-terrain"></p>
+    </div>
+  </main>
+
+  <main id="partie" hidden>
+    <div id="entete"></div>
+
+    <div id="table">
+      <div id="zone-plateau">
+        <div class="camp" id="camp-adverse"></div>
+        <svg id="plateau" viewBox="-1 -1 102 165" role="group" aria-label="Terrain"></svg>
+        <div class="camp" id="camp-mien"></div>
+      </div>
+
+      <div id="commandes">
+        <div id="support" role="group" aria-label="Votre support"></div>
+        <p id="info" role="status"></p>
+        <div id="choix" class="rangee" hidden></div>
+        <div class="rangee">
+          <button type="button" id="piocher"></button>
+          <button type="button" id="accepter" class="principal"></button>
+          <button type="button" id="renoncer">Ne rien faire</button>
+          <button type="button" id="passer" class="principal"></button>
+          <button type="button" id="rejouer" class="principal">Revanche</button>
+        </div>
+        <details>
+          <summary>Aide</summary>
+          <p>À votre tour, piochez 2 troupes ou posez-en une. Elle va sur une base vide, sur une des vôtres, ou sur une troupe adverse plus faible. La base doit être reliée à votre QG par des bases que vous occupez.</p>
+          <p>Entourez une région : ses médailles sont à vous pour de bon. Si un joueur ne peut plus rien faire, le plus de médailles gagne (à égalité, le joueur bloqué perd).</p>
+          <ul id="aide-troupes"></ul>
+          <p id="aide-terrain"></p>
+        </details>
+        <details id="historique">
+          <summary>Derniers tours</summary>
+          <ol id="journal"></ol>
+        </details>
+        <div class="rangee">
+          <button type="button" id="recommencer">Recommencer</button>
+          <button type="button" id="quitter">Quitter la partie</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="note">
+    Adaptation personnelle et non officielle, sans lien avec l'éditeur. Toy Battle est un jeu de Paolo Mori et Alessandro Zucchini,
+    édité par Repos Production : dessins et textes de cette page sont originaux.
+  </footer>
+
+  <script src="../commun/vendor/peerjs.min.js"></script>
+  <script type="module" src="js/page.js"></script>
+</body>
+</html>

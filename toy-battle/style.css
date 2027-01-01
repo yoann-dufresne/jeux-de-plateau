@@ -1,0 +1,119 @@
+/* Propre a Toy Battle. Le reste est dans ../commun/style.css. */
+
+:root {
+  --bleu: #2f6fd0;
+  --rouge: #d2432f;
+  --medaille: #ffcf5c;
+  --sol: #4c7a4a;
+  --chemin: #e6d3a3;
+}
+
+body > header, #partie { max-width: 980px; }
+
+#table { display: grid; gap: 12px; justify-content: center; }
+#zone-plateau { width: min(100vw - 24px, 480px, (100vh - 300px) * 0.63); min-width: 270px; margin: 0 auto; }
+#plateau { display: block; width: 100%; height: auto; user-select: none; }
+#commandes { min-width: 0; }
+
+/* ---------- Camps ---------- */
+
+.camp {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  padding: 4px 8px;
+  margin: 4px 0;
+  border-left: 6px solid var(--camp);
+  border-radius: 6px;
+  background: var(--panneau);
+  font-size: 0.82rem;
+}
+
+.bleue { --camp: var(--bleu); }
+.rouge { --camp: var(--rouge); }
+.camp.active { outline: 2px solid var(--accent); }
+.camp .medailles { color: var(--medaille); font-weight: 700; }
+
+/* ---------- Terrain ---------- */
+
+.terrain-piscine { --sol: #2f8fb3; --chemin: #e9f6fb; }
+.terrain-nuages { --sol: #8a7fb8; --chemin: #f4effc; }
+.terrain-volcan { --sol: #6b4636; --chemin: #d8b88c; }
+.terrain-cimetiere { --sol: #33524b; --chemin: #a9a394; }
+.terrain-iles { --sol: #23679a; --chemin: #c99a5b; }
+.terrain-station { --sol: #4a4a60; --chemin: #9fb6d6; }
+.terrain-tranchees { --sol: #b98f4e; --chemin: #6e4e2c; }
+
+#plateau text { text-anchor: middle; font-family: system-ui, sans-serif; pointer-events: none; }
+
+.sol { fill: var(--sol); }
+.bord-chemin { stroke: #0005; stroke-width: 4; stroke-linecap: round; }
+.chemin { stroke: var(--chemin); stroke-width: 2.6; stroke-linecap: round; }
+
+.medaille { fill: var(--medaille); stroke: #6b4a00; stroke-width: 0.7; }
+.medaille.prise { fill: none; stroke: #0006; stroke-dasharray: 1 1; }
+
+.lieu { cursor: pointer; }
+.lieu:focus { outline: none; }
+.base { fill: #cfd4d8; stroke: #3b444b; stroke-width: 0.8; }
+.base.speciale { fill: #f3e3b3; stroke: #b0571b; stroke-width: 1.3; stroke-dasharray: 2.4 1; }
+.signe { font-size: 7px; font-weight: 700; fill: #8a3d0c; }
+.rappel-signe { font-size: 4.6px; font-weight: 700; fill: #fff; paint-order: stroke; stroke: #8a3d0c; stroke-width: 1.4; }
+.filtre { font-size: 4.8px; font-weight: 700; fill: #fff; paint-order: stroke; stroke: #7a2d00; stroke-width: 1.5; }
+
+.qg { fill: var(--camp); stroke: #fff; stroke-width: 1; }
+.nom-qg { font-size: 6px; font-weight: 700; fill: #fff; }
+
+.troupe rect { fill: var(--camp); stroke: #fff; stroke-width: 0.8; }
+.troupe .symbole { font-size: 6px; }
+.troupe .force { font-size: 6.6px; font-weight: 800; fill: #fff; }
+.pile { fill: #111c; stroke: #fff; stroke-width: 0.4; }
+.compte { font-size: 3.6px; fill: #fff; }
+
+.halo { fill: none; stroke: none; stroke-width: 1.2; }
+.lieu.recent .halo { stroke: #ffffffb0; stroke-dasharray: 1.5 1.5; }
+.lieu.depuis .halo { stroke: #fff; }
+.lieu.actif .halo { stroke: var(--accent); stroke-width: 1.8; fill: #ffcf5c33; animation: appel 1.1s ease-in-out infinite alternate; }
+.lieu:focus-visible .halo { stroke: #fff; stroke-width: 2; }
+
+@keyframes appel { to { stroke-opacity: 0.35; } }
+
+/* ---------- Support et boutons ---------- */
+
+#support { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; min-height: 58px; }
+
+.piece {
+  display: grid;
+  justify-items: center;
+  width: 44px;
+  padding: 4px 0;
+  border: 2px solid #fff8;
+  background: var(--camp);
+  color: #fff;
+  line-height: 1.15;
+}
+
+#support.bleue .piece { border-radius: 16px; }
+#support.rouge .piece { border-radius: 4px; }
+.piece:disabled { opacity: 0.75; }
+.piece[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); transform: translateY(-3px); }
+.piece .symbole { font-size: 1.15rem; }
+
+#info { min-height: 2.8em; margin: 6px 0; text-align: center; font-size: 0.9rem; }
+
+details { background: var(--panneau); border-radius: 8px; padding: 6px 12px; margin-bottom: 8px; font-size: 0.88rem; }
+summary { cursor: pointer; }
+details ul, details ol { padding-left: 1.2em; margin: 6px 0; }
+#aide-troupes { list-style: none; padding: 0; }
+
+footer { max-width: 900px; margin: 20px auto 0; }
+
+/* Ecran large : le terrain a gauche, le reste a droite. */
+@media (min-width: 800px) {
+  #table { grid-template-columns: auto minmax(280px, 400px); align-items: start; gap: 24px; }
+  #zone-plateau { width: min(480px, max(320px, (100vh - 220px) * 0.6)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lieu.actif .halo { animation: none; }
+}

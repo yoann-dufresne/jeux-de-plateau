@@ -1,0 +1,77 @@
+/* Propre a la bataille navale. Le reste est dans ../commun/style.css. */
+
+:root {
+  --mer: #1b4a6b;
+  --mer-vive: #2a6a94;
+  --coque: #9aa8b4;
+  --feu: #f0643c;
+  --coule: #8d2a1c;
+}
+
+#placement { background: var(--panneau); border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; text-align: center; }
+
+#navires button.choisi { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+#navires button.pose { opacity: 0.5; }
+
+.mers { display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; }
+.mers section { width: min(100%, 420px); }
+.mers h2 { text-align: center; }
+
+.grille {
+  display: grid;
+  grid-template-columns: 1.6em repeat(10, 1fr);
+  gap: 2px;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.grille span { display: grid; place-items: center; font-size: 0.75rem; color: var(--doux); min-height: 1.6em; }
+
+.grille button {
+  position: relative;
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: var(--mer);
+  opacity: 1;
+}
+
+.grille button:not(:disabled):hover { background-color: var(--mer-vive); }
+.grille button.navire, .grille button.navire:hover { background: var(--coque); }
+.grille button.apercu { background: #6fb98a; }
+.grille button.impossible { background: var(--feu); }
+.grille button.revele { background: repeating-linear-gradient(45deg, var(--coque) 0 4px, var(--mer) 4px 8px); }
+.grille button.touche { background: var(--feu); }
+.grille button.coule { background: var(--coule); }
+.grille button.attente { background: var(--accent); }
+
+/* A l'eau : un point. Touche ou coule : une croix. */
+.grille button.eau::after {
+  content: '';
+  position: absolute;
+  inset: 36%;
+  border-radius: 50%;
+  background: var(--texte);
+}
+
+.grille button.touche::after, .grille button.coule::after {
+  content: '';
+  position: absolute;
+  inset: 18%;
+  background:
+    linear-gradient(45deg, transparent 43%, #fff 43% 57%, transparent 57%),
+    linear-gradient(-45deg, transparent 43%, #fff 43% 57%, transparent 57%);
+}
+
+.flotte { list-style: none; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; font-size: 0.85rem; color: var(--doux); }
+.flotte .perdu { text-decoration: line-through; color: var(--feu); }
+
+/* Telephone : la grille passe avant les boutons de placement, pour rester a l'ecran. */
+@media (max-width: 600px) {
+  #partie { display: flex; flex-direction: column; }
+  #placement { order: 1; margin-top: 8px; }
+  #partie > .rangee:last-child { order: 2; }
+  #placement button { padding: 7px 10px; font-size: 0.9rem; }
+}

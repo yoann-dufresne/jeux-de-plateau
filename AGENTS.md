@@ -7,10 +7,20 @@ les lit deja. Ce fichier ne contient que ce qui est propre a ce projet.
 
 ## Organisation
 
-- Code : ...
-- Donnees : ...
-- Tests : commande pour les lancer.
+- Code : un dossier par jeu, et `commun/` (liaison WebRTC, salon, table, habillage). Voir le tableau du
+  `README.md`, qui dit aussi comment ajouter un jeu. `commun/vendor/` : PeerJS, ne pas modifier.
+- Donnees : aucune.
+- Tests : `tests/lancer.sh` (Docker, Internet, environ 2 minutes ; sort en erreur si un essai echoue).
+  Un seul jeu : `tests/lancer.sh toy_battle`. Regles seules : `tests/lancer.sh regles`.
+  `CAPTURES=/un/dossier tests/lancer.sh` garde des copies d'ecran.
 
 ## Regles propres a ce projet
 
-- ...
+- Le site est publie tel quel par GitHub Pages depuis `main` : pas de compilation, liens relatifs seulement.
+- Aucun serveur a nous et aucun secret : tout ce qui est dans le depot est public.
+- La politique de securite des pages (CSP) interdit les scripts et styles en ligne : la garder.
+- `regles.js` d'un jeu n'accede pas a la page et refuse toute action non permise : l'hote s'en sert pour
+  controler ce qui arrive du reseau. `vue()` ne doit contenir aucun secret de l'autre joueur.
+- Toy Battle : ne jamais reprendre les illustrations, les noms de personnages ni les textes de l'editeur.
+- La bataille navale et le puissance 4 viennent des depots `bataille-navale` et `puissance-4` de Yoann, qui
+  restent en place et ne sont pas synchronises avec celui-ci.

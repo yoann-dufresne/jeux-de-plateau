@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com; base-uri 'none'; form-action 'self'">
+  <meta name="referrer" content="no-referrer">
+  <title>Bataille navale</title>
+  <meta name="description" content="Bataille navale à deux dans le navigateur, sur le même appareil ou à distance.">
+  <link rel="icon" href="icone.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../commun/style.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <a href="../">Tous les jeux</a>
+    <h1>Bataille navale</h1>
+  </header>
+
+  <noscript><p>Ce jeu a besoin de JavaScript.</p></noscript>
+
+  <main id="accueil" hidden>
+    <p>Chacun cache sa flotte, puis on tire à tour de rôle.</p>
+  </main>
+
+  <main id="partie" hidden>
+    <div id="entete"></div>
+
+    <section id="placement" hidden>
+      <div id="navires" class="rangee"></div>
+      <div class="rangee">
+        <button type="button" id="tourner">Sens</button>
+        <button type="button" id="aleatoire">Placement au hasard</button>
+        <button type="button" id="effacer">Tout enlever</button>
+        <button type="button" id="pret" class="principal">Je suis prêt</button>
+      </div>
+      <p class="note">Choisissez un navire puis une case. Touchez un navire posé pour le reprendre. Touche R pour tourner.</p>
+    </section>
+
+    <div class="rangee"><button type="button" id="passer" class="principal" hidden></button></div>
+
+    <div class="mers">
+      <section id="zone-adverse" hidden>
+        <h2>Mer adverse</h2>
+        <div id="grille-adverse" class="grille"></div>
+        <ul id="navires-adverses" class="flotte"></ul>
+      </section>
+      <section>
+        <h2>Ma flotte</h2>
+        <div id="ma-grille" class="grille mienne"></div>
+        <ul id="mes-navires" class="flotte"></ul>
+      </section>
+    </div>
+
+    <div class="rangee">
+      <button type="button" id="revanche" class="principal" hidden>Revanche</button>
+      <button type="button" id="quitter">Quitter la partie</button>
+    </div>
+  </main>
+
+  <script src="../commun/vendor/peerjs.min.js"></script>
+  <script type="module" src="js/page.js"></script>
+</body>
+</html>

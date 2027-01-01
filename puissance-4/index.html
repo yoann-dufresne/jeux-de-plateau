@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com; base-uri 'none'; form-action 'self'">
+  <meta name="referrer" content="no-referrer">
+  <title>Puissance 4</title>
+  <meta name="description" content="Puissance 4 dans le navigateur : contre l'ordinateur, à deux, ou à distance.">
+  <link rel="icon" href="icone.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../commun/style.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <a href="../">Tous les jeux</a>
+    <h1>Puissance 4</h1>
+  </header>
+
+  <noscript><p>Ce jeu a besoin de JavaScript.</p></noscript>
+
+  <main id="accueil" hidden>
+    <div class="reglages">
+      <label>Niveau de l'ordinateur
+        <select id="niveau">
+          <option value="facile">Facile</option>
+          <option value="moyen" selected>Moyen</option>
+          <option value="difficile">Difficile</option>
+        </select>
+      </label>
+    </div>
+  </main>
+
+  <main id="partie" hidden>
+    <div id="entete"></div>
+
+    <div class="scores">
+      <div class="card" id="card-1"><span class="token p1"></span><span id="name-1"></span><strong id="score-1">0</strong></div>
+      <div class="card" id="card-2"><span class="token p2"></span><span id="name-2"></span><strong id="score-2">0</strong></div>
+    </div>
+
+    <div id="board" role="group" aria-label="Grille de jeu"></div>
+
+    <p class="help">Touchez une colonne (ou touches 1 à 7). Alignez quatre jetons pour gagner.</p>
+
+    <div class="rangee commandes">
+      <button type="button" id="rejouer" class="principal">Revanche</button>
+      <button type="button" id="recommencer">Recommencer</button>
+      <button type="button" id="quitter">Quitter la partie</button>
+    </div>
+  </main>
+
+  <script src="../commun/vendor/peerjs.min.js"></script>
+  <script type="module" src="js/page.js"></script>
+</body>
+</html>

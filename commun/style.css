@@ -1,0 +1,130 @@
+/* Habillage commun : accueil de chaque jeu, messages, invitation, boutons. */
+
+:root {
+  --fond: #0b1e2d;
+  --panneau: #12304a;
+  --bord: #2a6a94;
+  --texte: #eaf4fb;
+  --doux: #9fbcd0;
+  --accent: #ffcf5c;
+  --alerte: #ffb29c;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  padding: 0 12px 24px;
+  background: var(--fond);
+  color: var(--texte);
+  font: 16px/1.4 system-ui, sans-serif;
+}
+
+body > header, main { max-width: 900px; margin: 0 auto; }
+
+body > header { display: flex; align-items: center; gap: 12px; padding: 10px 0; }
+body > header h1 { flex: 1; margin: 0; font-size: 1.4rem; text-align: center; letter-spacing: 0.03em; }
+body > header a { color: var(--doux); font-size: 0.9rem; flex: 0 0 7.5em; }
+body > header:has(a)::after { content: ''; flex: 0 0 7.5em; }
+
+a { color: var(--accent); }
+
+h2 { font-size: 1.05rem; margin: 0 0 8px; }
+
+button, input, select {
+  font: inherit;
+  color: inherit;
+  background: var(--panneau);
+  border: 1px solid var(--bord);
+  border-radius: 8px;
+  padding: 8px 14px;
+}
+
+button { cursor: pointer; touch-action: manipulation; }
+button:disabled { cursor: default; opacity: 0.55; }
+button.principal { background: var(--accent); border-color: var(--accent); color: #23190a; font-weight: 600; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+
+input { min-width: 0; flex: 1; }
+
+.rangee { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 10px 0; }
+
+.note { color: var(--doux); font-size: 0.85rem; text-align: center; }
+
+/* ---------- Accueil d'un jeu ---------- */
+
+#accueil { max-width: 420px; text-align: center; }
+#accueil form { margin-top: 28px; }
+#accueil .modes { display: grid; gap: 10px; margin-top: 16px; }
+#accueil .modes button { padding: 12px 14px; }
+
+.reglages { display: grid; gap: 10px; margin-top: 12px; text-align: left; }
+.reglages label { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.reglages input[type="checkbox"] { flex: none; width: 1.3em; height: 1.3em; accent-color: var(--accent); }
+.reglages select { min-width: 0; max-width: 65%; }
+
+#saisie { text-transform: uppercase; letter-spacing: 0.2em; text-align: center; }
+
+/* ---------- Partie ---------- */
+
+#liaison { text-align: center; margin: 0; font-size: 0.85rem; }
+#liaison::before { content: ''; display: inline-block; width: 0.7em; height: 0.7em; margin-right: 0.4em; border-radius: 50%; }
+#liaison.ok::before { background: #5fd38a; }
+#liaison.ko::before { background: #f0643c; }
+
+#message { text-align: center; font-size: 1.15rem; font-weight: 600; margin: 6px 0 2px; }
+#message.a-moi { color: var(--accent); }
+#message.alerte { color: var(--alerte); }
+#avis { text-align: center; color: var(--doux); min-height: 1.4em; margin: 0 0 8px; }
+
+#invitation { background: var(--panneau); border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; text-align: center; }
+
+/* ---------- Changement de joueur sur un seul appareil ---------- */
+
+#rideau {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 20px;
+  background: var(--fond);
+  text-align: center;
+  font-size: 1.3rem;
+}
+
+#rideau p { margin: 0; }
+
+/* ---------- Liste des jeux ---------- */
+
+.jeux { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+
+.jeux a {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  height: 100%;
+  padding: 20px 16px;
+  background: var(--panneau);
+  border: 1px solid var(--bord);
+  border-radius: 14px;
+  color: inherit;
+  text-align: center;
+  text-decoration: none;
+}
+
+.jeux a:hover { border-color: var(--accent); }
+.jeux img { width: 72px; height: 72px; }
+.jeux strong { font-size: 1.15rem; }
+.jeux span { color: var(--doux); font-size: 0.9rem; }
+
+@media (max-width: 600px) {
+  body > header h1 { font-size: 1.15rem; }
+  body > header a, body > header:has(a)::after { flex-basis: 5em; }
+}

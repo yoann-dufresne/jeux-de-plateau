@@ -1,0 +1,199 @@
+"""Toy Battle et page d'accueil : tous les terrains sur place, puis a distance avec coupures."""
+
+import random
+import sys
+
+from outils import (ARGS_CHROMIUM, PREFS_FIREFOX, attendre, bilan, capture, creer, etape, expect, message, ouvrir,
+                    relie, sans_debord, servir, session, sync_playwright)
+
+TERRAINS = ["chateau", "piscine", "nuages", "volcan", "cimetiere", "iles", "station", "tranchees"]
+
+# Permet de perdre les messages de la page : window.coupe = true.
+COUPURE = """
+const { send } = RTCDataChannel.prototype;
+RTCDataChannel.prototype.send = function (...a) { if (!window.coupe) send.apply(this, a); };
+"""
+
+
+def agir(page, hasard):
+    """Joue un coup permis, choisi au hasard parmi ce que la page propose. Prefere poser et accepter."""
+    if page.locator("#accepter").is_visible():
+        page.click("#accepter")
+        return
+    if page.locator("#choix button").count():
+        page.locator("#choix button").first.click()
+        return
+    actifs = page.locator(".lieu.actif")
+    if not actifs.count():
+        pieces = page.locator(".piece:enabled")
+        ordre = list(range(pieces.count()))
+        hasard.shuffle(ordre)
+        for i in ordre:
+            pieces.nth(i).click()
+            if actifs.count():
+                break
+        else:
+            for bouton in ("#renoncer", "#piocher:enabled"):
+                if page.locator(bouton).is_visible():
+                    page.click(bouton)
+                    return
+            raise AssertionError("aucun coup propose : " + page.locator("#message").inner_text())
+    actifs.nth(hasard.randrange(actifs.count())).dispatch_event("click")
+
+
+def fini(page):
+    return " : " in page.locator("#message").inner_text() and page.locator("#rejouer").is_visible()
+
+
+def accueil(chrome, url):
+    etape("accueil du site : les trois jeux s'ouvrent et reviennent a l'accueil")
+    page = ouvrir(chrome, "accueil", url, viewport={"width": 390, "height": 844})
+    capture(page, "accueil")
+    sans_debord(page)
+    expect(page.locator(".jeux a")).to_have_count(3)
+    for titre in ("Bataille navale", "Puissance 4", "Toy Battle"):
+        page.click(f"text={titre}")
+        expect(page.locator("h1")).to_have_text(titre)
+        expect(page.locator("#creer")).to_be_visible()
+        page.click("text=Tous les jeux")
+        expect(page.locator("h1")).to_have_text("Jeux de plateau")
+    page.context.close()
+
+
+def sur_place(navigateur, url, terrains, options, prefixe):
+    for n, terrain in enumerate(terrains):
+        hasard = random.Random(n + 1)
+        page = ouvrir(navigateur, f"sur place {terrain}", url, **options)
+        page.select_option("#terrain", terrain)
+        if n == 0:
+            capture(page, f"toy-{prefixe}-accueil")
+        page.click("#duo")
+        coups = 0
+        while not fini(page) and coups < 400:
+            if page.locator("#passer").is_visible():
+                page.click("#passer")
+                expect(page.locator("#rideau")).to_be_visible()
+                page.click("#lever")
+            agir(page, hasard)
+            coups += 1
+            if coups == 24:
+                capture(page, f"toy-{prefixe}-{terrain}")
+                avant = session(page, "toy-battle")["partie"]
+                page.reload()
+                assert session(page, "toy-battle")["partie"] == avant
+                sans_debord(page)
+        assert fini(page), "partie trop longue"
+        etape(f"{terrain} : {coups} coups, {page.locator('#message').inner_text()}")
+        page.click("#rejouer")
+        message(page, "À vous")
+        expect(page.locator(".troupe")).to_have_count(0)
+        page.context.close()
+
+
+def a_distance(chrome, autre, url, options_hote, options_invite, prefixe):
+    etape(f"a distance ({prefixe}) : partie entiere, rechargements, action perdue, revanche")
+    hasard = random.Random(4)
+    hote = ouvrir(chrome, "hote", url, **options_hote)
+    hote.select_option("#terrain", "nuages")
+    invite = ouvrir(autre, "invite", creer(hote), script=COUPURE, **options_invite)
+    pages = (hote, invite)
+    relie(*pages)
+
+    def numero(page):
+        p = session(page, "toy-battle")["partie"]
+        return (p["manche"], p["n"]) if "etat" in p else (p["recu"]["manche"], p["recu"]["n"])
+
+    def ensemble():
+        attendre(lambda: numero(hote) == numero(invite), invite)
+
+    def au_trait():
+        return next((p for p in pages if "a-moi" in (p.locator("#message").get_attribute("class") or "")), None)
+
+    def jouer(coups):
+        for _ in range(coups):
+            ensemble()
+            if fini(hote):
+                return
+            attendre(lambda: au_trait() is not None, hote)
+            page = au_trait()
+            avant = numero(page)
+            agir(page, hasard)
+            attendre(lambda: numero(page) != avant, page)
+
+    ensemble()
+    assert set(session(invite, "toy-battle")["partie"]) == {"mode", "recu", "attente"}, "l'invite en sait trop"
+    jouer(10)
+    for page in (invite, hote):
+        page.reload()
+        relie(*pages)
+        jouer(4)
+
+    etape("    une action de l'invite perdue en route est renvoyee a la reconnexion")
+    while au_trait() is not invite:
+        jouer(1)
+    ensemble()
+    avant = numero(hote)
+    invite.evaluate("window.coupe = true")
+    agir(invite, hasard)
+    assert session(invite, "toy-battle")["partie"]["attente"], "aucune action en attente"
+    invite.wait_for_timeout(500)
+    assert numero(hote) == avant, "l'action n'a pas ete perdue"
+    invite.evaluate("window.coupe = false")
+    hote.reload()
+    relie(*pages)
+    attendre(lambda: numero(hote) == (avant[0], avant[1] + 1) == numero(invite), invite)
+    assert session(invite, "toy-battle")["partie"]["attente"] is None
+
+    etape("    l'hote disparait puis revient")
+    lien = hote.url
+    hote.goto("about:blank")
+    message(invite, "Adversaire déconnecté")
+    hote.goto(lien)
+    relie(*pages)
+    jouer(3)
+    for nom, page in (("hote", hote), ("invite", invite)):
+        capture(page, f"toy-{prefixe}-{nom}")
+    jouer(400)
+    resultats = {p.locator("#message").inner_text().split(" : ")[0] for p in pages}
+    assert resultats == {"Victoire", "Défaite"}, resultats
+    print("    ", hote.locator("#message").inner_text())
+
+    invite.click("#rejouer")
+    message(hote, "propose une revanche")
+    hote.click("#rejouer")
+    attendre(lambda: numero(invite) == (2, 0), invite)
+    expect(hote.locator("#camp-mien")).to_contain_text("Rouge")  # les couleurs s'echangent
+    expect(invite.locator("#camp-mien")).to_contain_text("Bleu")
+    jouer(6)
+    sans_debord(*pages)
+    hote.once("dialog", lambda d: d.accept())
+    hote.click("#quitter")
+    message(invite, "a quitté la partie")
+    for page in pages:
+        page.context.close()
+
+
+def main():
+    racine = servir()
+    url = racine + "toy-battle/"
+    parties = sys.argv[1:] or ["accueil", "terrains-1", "terrains-2", "distance"]
+    bureau = {"viewport": {"width": 1280, "height": 800}}
+    with sync_playwright() as p:
+        pixel, iphone = (dict(p.devices[d]) for d in ("Pixel 5", "iPhone 12"))
+        chrome = p.chromium.launch(args=ARGS_CHROMIUM)
+        if "accueil" in parties:
+            accueil(chrome, racine)
+        if "terrains-1" in parties:
+            sur_place(chrome, url, TERRAINS[:4], bureau, "bureau")
+        if "terrains-2" in parties:
+            pixel.pop("default_browser_type")
+            sur_place(chrome, url, TERRAINS[4:], pixel, "telephone")
+        if "distance" in parties:
+            a_distance(chrome, p.firefox.launch(firefox_user_prefs=PREFS_FIREFOX), url, bureau, bureau, "firefox")
+        if "distance-webkit" in parties:
+            iphone.pop("default_browser_type")
+            a_distance(chrome, p.webkit.launch(), url, bureau, iphone, "iphone")
+    bilan()
+
+
+main()

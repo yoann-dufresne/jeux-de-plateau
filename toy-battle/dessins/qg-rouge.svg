@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 0 104 93">
+<defs><radialGradient id="mur" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#fbe3b0"/><stop offset="1" stop-color="#c9934f"/></radialGradient><radialGradient id="toit" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#ff8b74"/><stop offset="1" stop-color="#b32a1c"/></radialGradient></defs>
+<g stroke="#2b2233" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+<path d="M50 44 V6" fill="none" stroke-width="3.4"/>
+<path d="M51 8 Q64 4 70 11 Q78 17 86 12 L84 30 Q74 35 68 29 Q62 23 51 27 Z" fill="url(#toit)"/>
+<path d="M65 12 L67 17 L72 17 L68 20 L70 25 L65 22 L61 25 L62 20 L59 17 L64 17 Z" fill="#fff3a0" stroke="none"/>
+<path d="M27 46 H34 V39 H43 V46 H57 V39 H66 V46 H73 V82 H27 Z" fill="url(#mur)"/>
+<path d="M7 38 H29 V84 H7 Z" fill="url(#mur)"/>
+<path d="M71 38 H93 V84 H71 Z" fill="url(#mur)"/>
+<path d="M9 52 H27 M9 66 H27 M18 38 V52 M15 52 V66 M73 52 H91 M73 66 H91 M82 38 V52 M85 52 V66 M27 59 H73 M39 46 V59 M61 46 V59" fill="none" stroke="#9a6a34" stroke-width="1.6"/>
+<path d="M3 39 L18 12 L33 39 Z" fill="url(#toit)"/>
+<path d="M67 39 L82 12 L97 39 Z" fill="url(#toit)"/>
+<path d="M38 82 V70 C38 54 62 54 62 70 V82 Z" fill="#7a4a24"/>
+<path d="M44 59 V82 M50 57 V82 M56 59 V82" fill="none" stroke="#4d2c12" stroke-width="1.6"/>
+<rect x="14" y="70" width="8" height="10" rx="4" fill="#2b2233"/>
+<rect x="78" y="70" width="8" height="10" rx="4" fill="#2b2233"/>
+<rect x="3" y="82" width="94" height="8" rx="3" fill="url(#toit)"/>
+</g>
+</svg>

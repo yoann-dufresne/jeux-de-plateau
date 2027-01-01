@@ -5,7 +5,7 @@
 
 import { $, el } from '../../commun/salon.js';
 import { forme } from './decor.js';
-import { SYMBOLES, dessinerPlateau, nomTroupe } from './plateau.js';
+import { FIGURINES, dessinerPlateau, nomTroupe } from './plateau.js';
 import { TROUPES } from './regles.js';
 import { terrainDe } from './terrains.js';
 
@@ -164,7 +164,7 @@ export function installerPhotos(changement) {
       const enlever = el('button', { type: 'button', hidden: !photo }, 'Retirer');
       enlever.addEventListener('click', () => essayer(() => retirer(cle)));
       return el('li', {},
-        el('span', { className: 'apercu' }, photo ? el('img', { src: photo, alt: '' }) : SYMBOLES[force]),
+        el('span', { className: 'apercu' }, el('img', { src: photo ?? FIGURINES[force], alt: '' })),
         el('span', { className: 'titre' }, nomTroupe(force)),
         choisirPhoto(`photo-${force}`, photo ? 'Changer' : 'Ajouter une photo',
           (f) => essayer(async () => garder(cle, (await reduire(f, { max: 240, carre: true, type: 'image/png' })).src))),

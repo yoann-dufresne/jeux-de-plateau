@@ -1,15 +1,15 @@
-// Decor des terrains : de petites formes a nous, semees a l'ecart des bases, des chemins et
-// des medailles. Toujours au meme endroit pour un terrain donne.
+// Le sol et le decor des terrains. Les objets du decor sont nos dessins (../dessins/), semes
+// a l'ecart des bases, des chemins et des medailles, toujours au meme endroit pour un terrain.
 
-const MOTIFS = {
-  chateau: ['arbre', 'arbre', 'fleur'],
-  piscine: ['vague', 'vague', 'bouee'],
-  nuages: ['nuage'],
-  volcan: ['rocher', 'braise', 'braise'],
-  cimetiere: ['tombe', 'rocher', 'arbre'],
-  iles: ['vague', 'vague', 'ilot'],
-  station: ['etoile', 'point', 'point'],
-  tranchees: ['caillou', 'sac'],
+const OBJETS = {
+  chateau: ['arbre', 'buisson', 'sapin', 'arbre', 'rocher'],
+  piscine: ['bouee', 'ballon', 'voilier', 'bouee'],
+  nuages: ['nuage', 'montgolfiere', 'nuage', 'nuage'],
+  volcan: ['lave', 'basalte', 'fougere', 'lave'],
+  cimetiere: ['tombe', 'arbremort', 'tombe', 'citrouille', 'sapin'],
+  iles: ['palmier', 'voilier', 'palmier', 'rocher'],
+  station: ['planete', 'fusee', 'lune', 'soucoupe'],
+  tranchees: ['sacs', 'cactus', 'caisse', 'rocher'],
 };
 
 export function forme(balise, attributs = {}, texte = null) {
@@ -28,30 +28,36 @@ export function etoile(x, y, rayon) {
   }).join(' ');
 }
 
-const rond = (cx, cy, r, classe) => forme('circle', { cx, cy, r, class: classe });
+// ---------- La matiere du sol ----------
 
-const DESSINS = {
-  arbre: (x, y) => [rond(x, y, 3.4, 'feuillage'), rond(x - 0.9, y - 1, 1.9, 'feuillage clair')],
-  fleur: (x, y) => [[-1.1, 0], [1.1, 0], [0, -1.1], [0, 1.1]].map(([dx, dy]) => rond(x + dx, y + dy, 0.8, 'petale'))
-    .concat(rond(x, y, 0.7, 'coeur')),
-  vague: (x, y) => [forme('path', { d: `M${x - 3.6} ${y}q1.8 -2 3.6 0t3.6 0`, class: 'vague' })],
-  bouee: (x, y) => [rond(x, y, 2.6, 'bouee'), rond(x, y, 2.6, 'bouee bandes')],
-  nuage: (x, y) => [rond(x - 2.4, y + 0.6, 2.2, 'nuage'), rond(x + 2.4, y + 0.6, 2.2, 'nuage'), rond(x, y - 0.6, 3, 'nuage')],
-  rocher: (x, y) => [forme('path', { d: `M${x - 3} ${y + 2}l1.2 -3.6l2.4 -1l2.2 2.2l.4 2.4z`, class: 'rocher' })],
-  braise: (x, y) => [rond(x, y, 1.3, 'braise'), rond(x + 1.8, y - 1.9, 0.6, 'braise')],
-  tombe: (x, y) => [
-    forme('path', { d: `M${x - 2.2} ${y + 3}v-4a2.2 2.2 0 0 1 4.4 0v4z`, class: 'tombe' }),
-    forme('path', { d: `M${x} ${y - 1.8}v2.8M${x - 1.1} ${y - 0.8}h2.2`, class: 'gravure' }),
-  ],
-  ilot: (x, y) => [forme('ellipse', { cx: x, cy: y + 1, rx: 4, ry: 2.4, class: 'sable' }), rond(x - 0.4, y - 0.4, 1.8, 'feuillage')],
-  etoile: (x, y) => [forme('polygon', { points: etoile(x, y, 1.9), class: 'astre' })],
-  point: (x, y) => [rond(x, y, 0.55, 'astre')],
-  caillou: (x, y) => [forme('ellipse', { cx: x, cy: y, rx: 2, ry: 1.3, class: 'rocher' })],
-  sac: (x, y) => [
-    forme('rect', { x: x - 3.4, y: y - 1.4, width: 6.8, height: 2.8, rx: 1.4, class: 'sac' }),
-    forme('path', { d: `M${x - 1} ${y - 1.4}v2.8`, class: 'gravure' }),
+const HERBE = [['path', { d: 'M3 7l1-3l1 3M5 7l1.5-2.5M13 16l1-3l1 3M13 16l-1.5-2.5', class: 'trait' }]];
+const EAU = [['path', { d: 'M1 5q2.5-2 5 0t5 0M9 15q2.5-2 5 0t5 0', class: 'trait' }]];
+const TERRE = [
+  ['circle', { cx: 4, cy: 5, r: 0.9, class: 'grain' }],
+  ['circle', { cx: 15, cy: 13, r: 0.6, class: 'grain' }],
+  ['path', { d: 'M8 12l3 2l1 3M16 3l-2 3', class: 'trait' }],
+];
+const MATIERES = {
+  chateau: HERBE,
+  cimetiere: HERBE,
+  piscine: [['path', { d: 'M0 0H20M0 10H20M0 0V20M10 0V20', class: 'trait' }]], // carrelage
+  iles: EAU,
+  nuages: [['circle', { cx: 5, cy: 5, r: 3.5, class: 'grain' }], ['circle', { cx: 14, cy: 15, r: 2.5, class: 'grain' }]],
+  volcan: TERRE,
+  tranchees: TERRE,
+  station: [ // plaques de metal rivetees
+    ['path', { d: 'M0 0H20M0 0V20', class: 'trait' }],
+    ...[[2.5, 2.5], [17.5, 2.5], [2.5, 17.5], [17.5, 17.5]].map(([cx, cy]) => ['circle', { cx, cy, r: 0.7, class: 'grain' }]),
   ],
 };
+
+export function matiere(id, nom) {
+  const motif = forme('pattern', { id: nom, width: 20, height: 20, patternUnits: 'userSpaceOnUse' });
+  for (const [balise, attributs] of MATIERES[id] ?? []) motif.append(forme(balise, attributs));
+  return motif;
+}
+
+// ---------- Les objets ----------
 
 // Suite pseudo-aleatoire reproductible (mulberry32).
 function suite(graine) {
@@ -66,20 +72,26 @@ function suite(graine) {
 
 const semis = new Map();
 
-/** libre(x, y) : vrai si rien du jeu n'est a cet endroit. Rend [{ motif, x, y }]. */
+/** libre(x, y, r) : vrai si rien du jeu n'est a moins de r. Rend [{ objet, x, y, taille }]. */
 export function semer(id, libre) {
   if (semis.has(id)) return semis.get(id);
   const hasard = suite([...id].reduce((s, c) => s * 31 + c.charCodeAt(0), 7));
-  const motifs = MOTIFS[id] ?? [];
+  const objets = OBJETS[id] ?? [];
   const poses = [];
-  for (let essai = 0; essai < 900 && poses.length < 34 && motifs.length; essai += 1) {
-    const x = 4 + hasard() * 92;
-    const y = 4 + hasard() * 152;
-    if (!libre(x, y) || poses.some((p) => Math.hypot(x - p.x, y - p.y) < 10)) continue;
-    poses.push({ motif: motifs[poses.length % motifs.length], x, y });
+  // Les grands d'abord, puis les petits dans les trous.
+  for (const taille of [15, 11.5, 8.5]) {
+    for (let essai = 0; essai < 700 && objets.length; essai += 1) {
+      const x = 2 + hasard() * 96;
+      const y = 3 + hasard() * 155;
+      if (!libre(x, y, taille / 2) || poses.some((p) => Math.hypot(x - p.x, y - p.y) < (taille + p.taille) / 2 + 1)) continue;
+      poses.push({ objet: objets[poses.length % objets.length], x, y, taille });
+    }
   }
+  poses.sort((a, b) => a.y - b.y); // ceux du bas passent devant
   semis.set(id, poses);
   return poses;
 }
 
-export const dessinerMotif = (motif, x, y) => DESSINS[motif](x, y);
+export const dessin = (nom, x, y, largeur, hauteur = largeur) => forme('image', {
+  href: `dessins/${nom}.svg`, x: x - largeur / 2, y: y - hauteur / 2, width: largeur, height: hauteur,
+});

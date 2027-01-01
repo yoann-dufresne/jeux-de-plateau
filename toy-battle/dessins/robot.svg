@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3 106 106">
+<defs><radialGradient id="tole" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#d7f2ee"/><stop offset="1" stop-color="#6aa9a8"/></radialGradient><radialGradient id="tole2" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#ffbf69"/><stop offset="1" stop-color="#c9661b"/></radialGradient><radialGradient id="lampe" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#fff6a8"/><stop offset="1" stop-color="#ff9d2e"/></radialGradient></defs>
+<g stroke="#2b2233" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+<path d="M50 14 V5" fill="none" stroke-width="3.4"/>
+<circle cx="50" cy="6" r="5" fill="url(#lampe)"/>
+<rect x="31" y="80" width="12" height="12" fill="url(#tole)"/>
+<rect x="57" y="80" width="12" height="12" fill="url(#tole)"/>
+<rect x="25" y="88" width="22" height="9" rx="3" fill="url(#tole2)"/>
+<rect x="53" y="88" width="22" height="9" rx="3" fill="url(#tole2)"/>
+<path d="M28 55 Q14 58 14 70" fill="none" stroke-width="11.6"/><path d="M28 55 Q14 58 14 70" fill="none" stroke="#9bd0cd" stroke-width="7"/>
+<path d="M72 55 Q86 52 85 40" fill="none" stroke-width="11.6"/><path d="M72 55 Q86 52 85 40" fill="none" stroke="#9bd0cd" stroke-width="7"/>
+<path d="M7 71 Q14 66 21 71 V80 L16 76 M7 71 V80 L12 76" fill="url(#tole2)"/>
+<path d="M78 39 Q85 44 92 39 V29 L87 34 M78 39 V29 L83 34" fill="url(#tole2)"/>
+<rect x="27" y="49" width="46" height="34" rx="7" fill="url(#tole)"/>
+<circle cx="42" cy="65" r="9" fill="#fff"/>
+<path d="M42 65 L47 60" fill="none" stroke="#e8564a" stroke-width="2.6"/>
+<circle cx="62" cy="58" r="3.4" fill="#e8564a" stroke-width="1.5"/>
+<circle cx="62" cy="68" r="3.4" fill="#ffd44d" stroke-width="1.5"/>
+<path d="M36 78 H64" fill="none" stroke-width="1.8"/>
+<rect x="18" y="24" width="8" height="16" rx="3" fill="url(#tole2)"/>
+<rect x="74" y="24" width="8" height="16" rx="3" fill="url(#tole2)"/>
+<rect x="24" y="14" width="52" height="36" rx="9" fill="url(#tole)"/>
+<circle cx="38" cy="29" r="8" fill="url(#lampe)"/>
+<circle cx="62" cy="29" r="8" fill="url(#lampe)"/>
+<circle cx="38" cy="29" r="3" fill="#2b2233" stroke="none"/>
+<circle cx="62" cy="29" r="3" fill="#2b2233" stroke="none"/>
+<path d="M37 41 H63 V46 H37 Z M43.5 41 V46 M50 41 V46 M56.5 41 V46" fill="#fff" stroke-width="1.6"/>
+</g>
+</svg>

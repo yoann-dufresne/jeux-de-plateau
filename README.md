@@ -40,6 +40,7 @@ Modules JavaScript servis tels quels, sans compilation ni dépendance à install
 | `commun/vendor/` | PeerJS 1.5.5 (MIT), avec les licences |
 | `bataille-navale/`, `puissance-4/`, `toy-battle/` | un dossier par jeu : `js/regles.js` (règles seules), `js/page.js` (interface) |
 | `toy-battle/js/` | aussi `plateau.js` et `decor.js` (dessin), `images.js` (photos du joueur, gardées dans son navigateur) |
+| `toy-battle/dessins/` | nos figurines et objets de décor, un fichier SVG chacun |
 
 ### Ajouter un jeu
 
@@ -57,7 +58,8 @@ dessins sont les nôtres. Les forces, effets, liaisons entre bases et médailles
 
 ### Apparence
 
-Les dessins du site sont les nôtres (`toy-battle/js/plateau.js` et `decor.js`). Pour jouer avec l'apparence de
+Les dessins du site sont les nôtres : figurines, forts et objets du décor en SVG dans `toy-battle/dessins/`,
+assemblés par `toy-battle/js/plateau.js` et `decor.js`. Ils n'imitent pas ceux de l'éditeur. Pour jouer avec l'apparence de
 son propre exemplaire, « Mes photos du jeu », sur l'accueil du jeu, accepte des photos des troupes et des
 plateaux. Elles restent dans le navigateur (IndexedDB) : elles ne sont ni envoyées à l'adversaire ni ajoutées
 au dépôt. Pour un plateau, on touche un à un les lieux demandés sur la photo, et le jeu s'y cale.

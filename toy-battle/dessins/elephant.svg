@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3 106 106">
+<defs><radialGradient id="peau" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#b9d3ea"/><stop offset="1" stop-color="#5c7fa6"/></radialGradient><radialGradient id="oreille" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#f7b6c2"/><stop offset="1" stop-color="#d97a94"/></radialGradient><radialGradient id="cle" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#c98f1c"/></radialGradient></defs>
+<g stroke="#2b2233" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+<path d="M50 20 V8" fill="none" stroke-width="5"/>
+<ellipse cx="40" cy="8" rx="10" ry="6.5" fill="url(#cle)"/>
+<ellipse cx="60" cy="8" rx="10" ry="6.5" fill="url(#cle)"/>
+<path d="M32 22 C-2 8 -4 66 30 64 Z" fill="url(#peau)"/>
+<path d="M68 22 C102 8 104 66 70 64 Z" fill="url(#peau)"/>
+<path d="M27 30 C9 24 9 54 27 55 Z" fill="url(#oreille)" stroke-width="1.8"/>
+<path d="M73 30 C91 24 91 54 73 55 Z" fill="url(#oreille)" stroke-width="1.8"/>
+<rect x="24" y="74" width="19" height="21" rx="7" fill="url(#peau)"/>
+<rect x="57" y="74" width="19" height="21" rx="7" fill="url(#peau)"/>
+<ellipse cx="50" cy="45" rx="26" ry="29" fill="url(#peau)"/>
+<path d="M30 25 Q50 10 70 25 Q50 20 30 25 Z" fill="#e8564a"/>
+<path d="M39 59 Q30 70 28 60" fill="none" stroke-width="8.6"/>
+<path d="M39 59 Q30 70 28 60" fill="none" stroke="#fffdf2" stroke-width="4"/>
+<path d="M61 59 Q70 70 72 60" fill="none" stroke-width="8.6"/>
+<path d="M61 59 Q70 70 72 60" fill="none" stroke="#fffdf2" stroke-width="4"/>
+<path d="M42 52 C42 74 40 90 56 92 C68 93 72 82 64 79 C62 86 54 85 55 76 C56 68 58 60 58 52 Z" fill="url(#peau)"/>
+<path d="M44 66 H54 M44 74 H53" fill="none" stroke-width="1.8"/>
+<circle cx="39" cy="40" r="4.8" fill="#2b2233" stroke="none"/><circle cx="37.56" cy="38.32" r="1.6320000000000001" fill="#fff" stroke="none"/><circle cx="61" cy="40" r="4.8" fill="#2b2233" stroke="none"/><circle cx="59.56" cy="38.32" r="1.6320000000000001" fill="#fff" stroke="none"/>
+</g>
+</svg>

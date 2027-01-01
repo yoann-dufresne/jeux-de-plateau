@@ -4,7 +4,7 @@ import { $, el } from '../../commun/salon.js';
 import { baisserRideau } from '../../commun/rideau.js';
 import { ouvrirTable } from '../../commun/table.js';
 import { installerPhotos, photoTerrain, photosTroupes } from './images.js';
-import { SYMBOLES, decrireLieu, dessinerPlateau, nomForce, nomTroupe } from './plateau.js';
+import { FIGURINES, decrireLieu, dessinerPlateau, nomForce, nomTroupe } from './plateau.js';
 import { EFFETS, TROUPES, cibles, peutPiocher, posesPossibles, regles } from './regles.js';
 import { TERRAINS, terrainDe } from './terrains.js';
 
@@ -144,14 +144,16 @@ function ligneCamp(element, vue, camp) {
   );
 }
 
+// Notre figurine, ou la photo du joueur.
+const image = (force, photos = photosTroupes()) => el('img', { src: photos.get(Number(force)) ?? FIGURINES[force], alt: '' });
+
 function dessinerSupport(vue) {
   const utile = table.aMoi && peutPoser(vue);
   $('support').className = table.camp === 0 ? 'bleue' : 'rouge';
   const photos = photosTroupes();
   $('support').replaceChildren(...[...vue.main].sort((a, b) => a.force - b.force || a.id - b.id).map((piece) => {
     const b = el('button', { type: 'button', className: 'piece', donnees: { force: piece.force, piece: piece.id } },
-      el('span', { className: 'symbole' }, piece.gelee ? '❄'
-        : (photos.has(piece.force) ? el('img', { src: photos.get(piece.force), alt: '' }) : SYMBOLES[piece.force])),
+      el('span', { className: 'symbole' }, piece.gelee ? '❄' : image(piece.force, photos)),
       el('strong', {}, nomForce(piece.force)),
       el('span', { className: 'nom' }, TROUPES[piece.force].nom));
     b.setAttribute('aria-label', nomTroupe(piece.force) + (piece.gelee ? ', gelée pour ce tour' : ''));
@@ -207,7 +209,7 @@ function actualiser() {
 
   $('choix').hidden = etape?.type !== 'retour';
   $('choix').replaceChildren(...(etape?.type !== 'retour' ? [] : [...new Set(vue.defausses[camp])].sort().map((force) => {
-    const b = el('button', { type: 'button', donnees: { force } }, `${SYMBOLES[force]} ${nomTroupe(force)}`);
+    const b = el('button', { type: 'button', donnees: { force } }, image(force), nomTroupe(force));
     b.addEventListener('click', () => agir({ type: 'reprendre', force }));
     return b;
   })));
@@ -249,7 +251,7 @@ $('speciales').addEventListener('change', decrireReglages);
 decrireReglages();
 
 $('aide-troupes').append(...Object.entries(TROUPES).map(([force, { nom, effet }]) =>
-  el('li', {}, el('strong', {}, `${SYMBOLES[force]} ${nomForce(Number(force))} ${nom}`), ` : ${effet}`)));
+  el('li', {}, el('img', { src: FIGURINES[force], alt: '' }), el('strong', {}, `${nomForce(Number(force))} ${nom}`), ` : ${effet}`)));
 
 // ---------- Branchements ----------
 

@@ -1,15 +1,20 @@
-// Dessin du terrain en SVG. Tout est trace ici ; les seules images sont les photos que le
-// joueur a ajoutees lui-meme (voir images.js).
+// Dessin du terrain en SVG. Les images sont nos figurines et objets (../dessins/), ou les
+// photos que le joueur a ajoutees lui-meme (voir images.js).
 
-import { dessinerMotif, etoile, forme, semer } from './decor.js';
+import { dessin, etoile, forme, matiere, semer } from './decor.js';
 import { JOKER, TROUPES, sommet } from './regles.js';
 
 const LARGEUR = 100;
 const HAUTEUR = 160;
-const BASE = 13; // cote d'une base
+const BASE = 15; // cote d'une base
+const JETON = 17;
 const COULEURS = ['bleue', 'rouge'];
 
-export const SYMBOLES = { 1: '💀', 2: '🧭', 3: '🐘', 4: '🪂', 5: '🤖', 6: '🦄', 7: '🐯', [JOKER]: '🦆' };
+export const FIGURINES = Object.fromEntries(
+  Object.entries({
+    1: 'squelette', 2: 'capitaine', 3: 'elephant', 4: 'parachutiste', 5: 'robot', 6: 'licorne', 7: 'tigre', [JOKER]: 'canard',
+  }).map(([force, nom]) => [force, `dessins/${nom}.svg`]),
+);
 const SIGNES = { rappel: '↩', pioche: '+1', deplacement: '⇄', retour: '♻', brouillage: '⊘', gel: '❄' };
 
 export const nomForce = (force) => (force === JOKER ? 'J' : String(force));
@@ -33,7 +38,7 @@ export function centreRegion(terrain, region) {
   const autour = region.bases.map((b) => terrain.lieux[b]);
   const mx = autour.reduce((s, l) => s + l.x, 0) / autour.length;
   const my = autour.reduce((s, l) => s + l.y, 0) / autour.length;
-  const demi = region.medailles > 1 ? 2.7 : 0;
+  const demi = region.medailles > 1 ? 3.3 : 0;
   const traits = terrain.chemins.map(([a, b]) => [terrain.lieux[a], terrain.lieux[b]]);
   let meilleur = { x: mx, y: my };
   let note = -Infinity;
@@ -56,45 +61,53 @@ export function centreRegion(terrain, region) {
   return meilleur;
 }
 
-const MEDAILLES = { 1: [[0, 0]], 2: [[-2.9, 0], [2.9, 0]], 3: [[-2.9, 2.4], [2.9, 2.4], [0, -2.4]] };
+const MEDAILLES = { 1: [[0, 0]], 2: [[-3.3, 0], [3.3, 0]], 3: [[-3.3, 2.8], [3.3, 2.8], [0, -2.8]] };
 
 // Le camp se lit a la couleur et a la forme : rond pour Bleu, carre pour Rouge.
-function jeton(x, y, { camp, force }, hauteur, { image, decoupe }) {
+function jeton(x, y, { camp, force }, hauteur, { photo, decoupe }) {
   const g = forme('g', { class: `troupe ${COULEURS[camp]}` });
-  const c = BASE + 1.4;
-  const contour = { x: x - c / 2, y: y - c / 2, width: c, height: c, rx: camp === 0 ? c / 2 : 2 };
-  g.append(
-    forme('rect', { ...contour, y: contour.y + 1.4, class: 'ombre' }),
-    forme('rect', { ...contour, class: 'socle-jeton' }),
-  );
-  if (image) {
-    const d = c - 2.2;
+  const plaque = (cote, classe, dy = 0) => forme('rect', {
+    x: x - cote / 2, y: y - cote / 2 + dy, width: cote, height: cote,
+    rx: camp === 0 ? cote / 2 : cote / 7, class: classe,
+  });
+  g.append(plaque(JETON, 'ombre', 1.6), plaque(JETON, 'socle-jeton'), plaque(JETON - 3, 'fond-jeton'));
+  if (photo) {
+    const d = JETON - 3;
     g.append(forme('image', {
-      href: image, x: x - d / 2, y: y - d / 2, width: d, height: d,
+      href: photo, x: x - d / 2, y: y - d / 2, width: d, height: d,
       preserveAspectRatio: 'xMidYMid slice', 'clip-path': `url(#${decoupe}-${COULEURS[camp]})`,
     }));
   } else {
-    g.append(forme('text', { x: x - 0.6, y: y + 2, class: 'symbole' }, SYMBOLES[force]));
+    // La figurine deborde un peu de son socle, comme un jouet pose dessus.
+    const d = camp === 0 ? JETON - 1.4 : JETON - 0.6;
+    g.append(forme('image', { href: FIGURINES[force], x: x - d / 2, y: y - d / 2 - 0.8, width: d, height: d }));
   }
   g.append(
-    forme('circle', { cx: x + 4.9, cy: y + 4.7, r: 3.9, class: 'pastille' }),
-    forme('text', { x: x + 4.9, y: y + 6.8, class: 'force' }, nomForce(force)),
+    forme('circle', { cx: x + 6.2, cy: y + 5.8, r: 4, class: 'pastille' }),
+    forme('text', { x: x + 6.2, y: y + 8, class: 'force' }, nomForce(force)),
   );
   if (hauteur > 1) {
     g.append(
-      forme('circle', { cx: x + 6.3, cy: y - 6.3, r: 2.9, class: 'pile' }),
-      forme('text', { x: x + 6.3, y: y - 5, class: 'compte' }, hauteur),
+      forme('circle', { cx: x + 7.2, cy: y - 7.2, r: 3, class: 'pile' }),
+      forme('text', { x: x + 7.2, y: y - 5.8, class: 'compte' }, hauteur),
     );
   }
   return g;
 }
 
-function quartierGeneral(x, y, camp) {
+// Une dalle de pierre ; une base speciale est une estrade de bois cerclee d'or.
+function socle(x, y, speciale) {
+  const carre = (cote, classe, dy = 0) => forme('rect', {
+    x: x - cote / 2, y: y - cote / 2 + dy, width: cote, height: cote, rx: 3, class: classe,
+  });
+  const traits = speciale
+    ? `M${x - 6} ${y - 2.5}h12M${x - 6} ${y + 2.5}h12`
+    : `M${x - 7} ${y - 1}l4 1l2 -3l1 -4M${x - 3} ${y}l1 4l-3 3M${x - 2} ${y + 4}l5 -1l4 2M${x + 3} ${y + 3}l1 -5l3 -2M${x - 1} ${y - 3}l5 1`;
   return [
-    forme('path', { d: `M${x} ${y - 4}v-7`, class: 'mat' }),
-    forme('path', { d: `M${x} ${y - 11}l6.5 2.2l-6.5 2.2z`, class: `drapeau ${COULEURS[camp]}` }),
-    forme('path', { d: `M${x - 9.5} ${y + 8}v-13h3.8v3h3.8v-3h3.8v3h3.8v-3h3.8v13z`, class: `qg ${COULEURS[camp]}` }),
-    forme('text', { x, y: y + 5, class: 'nom-qg' }, 'QG'),
+    carre(BASE, 'ombre', 1.8),
+    carre(BASE, speciale ? 'base speciale' : 'base'),
+    forme('path', { d: traits, class: 'joints' }),
+    carre(BASE - 2.4, 'biseau'),
   ];
 }
 
@@ -123,16 +136,19 @@ function terrainPhoto(terrain, fond) {
 }
 
 function dessinerSol(svg, terrain, placer) {
-  svg.append(forme('rect', { x: -1, y: -1, width: LARGEUR + 2, height: HAUTEUR + 5, rx: 4, class: 'sol' }));
+  const grain = `sol-${svg.id}`;
+  svg.append(matiere(terrain.id, grain));
+  const cadre = { x: -1, y: -1, width: LARGEUR + 2, height: HAUTEUR + 5, rx: 4 };
+  svg.append(forme('rect', { ...cadre, class: 'sol' }), forme('rect', { ...cadre, fill: `url(#${grain})` }));
 
   const traits = terrain.chemins.map(([a, b]) => [terrain.lieux[a], terrain.lieux[b]]);
   const medailles = terrain.regions.map((r) => centreRegion(terrain, r));
-  const libre = (x, y) => Object.values(terrain.lieux).every((l) => Math.hypot(x - l.x, y - l.y) > 12)
-    && medailles.every((m) => Math.hypot(x - m.x, y - m.y) > 9)
-    && traits.every(([a, b]) => distanceChemin(x, y, a, b) > 5.5);
-  for (const { motif, x, y } of semer(terrain.id, libre)) {
+  const libre = (x, y, r) => Object.values(terrain.lieux).every((l) => Math.hypot(x - l.x, y - l.y) > r + (l.qg === null ? 8.5 : 11))
+    && medailles.every((m) => Math.hypot(x - m.x, y - m.y) > r + 5)
+    && traits.every(([a, b]) => distanceChemin(x, y, a, b) > r + 1.5);
+  for (const { objet, x, y, taille } of semer(terrain.id, libre)) {
     const p = placer({ x, y });
-    svg.append(...dessinerMotif(motif, p.x, p.y));
+    svg.append(dessin(objet, p.x, p.y, taille));
   }
 
   for (const classe of ['bord-chemin', 'chemin', 'pointilles']) {
@@ -183,7 +199,12 @@ export function dessinerPlateau(svg, modele, vue, { camp, actifs, recents, depui
   terrain.regions.forEach((region, i) => {
     const { x, y } = placer(centreRegion(terrain, region));
     for (const [dx, dy] of MEDAILLES[region.medailles]) {
-      svg.append(forme('polygon', { points: etoile(x + dx, y + dy, 3), class: vue.regions[i] ? 'medaille' : 'medaille prise' }));
+      const g = forme('g', { class: vue.regions[i] ? 'medaille' : 'medaille prise' });
+      g.append(
+        forme('circle', { cx: x + dx, cy: y + dy, r: 3.2 }),
+        forme('polygon', { points: etoile(x + dx, y + dy, 2.4) }),
+      );
+      svg.append(g);
     }
   });
 
@@ -197,28 +218,27 @@ export function dessinerPlateau(svg, modele, vue, { camp, actifs, recents, depui
     g.setAttribute('aria-label', decrireLieu(terrain, vue, nom) + (actifs.includes(nom) ? ', possible' : ''));
     const speciale = lieu.speciale && vue.speciales;
     const dessus = sommet(vue.piles, nom);
-    const carre = { x: x - BASE / 2, y: y - BASE / 2, width: BASE, height: BASE, rx: 2.5 };
     if (fond) {
       // La photo montre deja bases et QG : il ne reste qu'une zone a toucher.
-      g.append(forme('rect', { ...carre, class: 'zone' }));
+      g.append(forme('rect', { x: x - BASE / 2, y: y - BASE / 2, width: BASE, height: BASE, rx: 2.5, class: 'zone' }));
     } else if (lieu.qg !== null) {
-      g.append(...quartierGeneral(x, y, lieu.qg));
+      g.append(dessin(`qg-${lieu.qg === 0 ? 'bleu' : 'rouge'}`, x, y - 1.2, 22, 19.7));
     } else {
-      g.append(
-        forme('rect', { ...carre, y: carre.y + 1.4, class: 'ombre' }),
-        forme('rect', { ...carre, class: speciale ? 'base speciale' : 'base' }),
-      );
+      g.append(...socle(x, y, speciale));
     }
     if (!fond && speciale && lieu.filtre) {
-      const bas = y + 12.8; // sous la pastille d'une troupe
+      const bas = y + 13.8; // sous la pastille d'une troupe
       g.append(forme('text', { x, y: bas, class: 'filtre' }, lieu.filtre.join(' ')));
     } else if (!fond && speciale && !dessus) {
-      g.append(forme('text', { x, y: y + 2.4, class: 'signe' }, SIGNES[terrain.effet]));
+      g.append(
+        forme('circle', { cx: x, cy: y, r: 4.8, class: 'enseigne' }),
+        forme('text', { x, y: y + 2.4, class: 'signe' }, SIGNES[terrain.effet]),
+      );
     }
-    if (dessus) g.append(jeton(x, y, dessus, vue.piles[nom].length, { image: troupes.get(dessus.force), decoupe }));
+    if (dessus) g.append(jeton(x, y, dessus, vue.piles[nom].length, { photo: troupes.get(dessus.force), decoupe }));
     // Une base speciale occupee reste reconnaissable a son cadre.
-    if (speciale && dessus && !lieu.filtre) g.append(forme('text', { x: x - 6.4, y: y - 4.6, class: 'rappel-signe' }, SIGNES[terrain.effet]));
-    g.append(forme('circle', { cx: x, cy: y, r: 9.8, class: 'halo' }));
+    if (speciale && dessus && !lieu.filtre) g.append(forme('text', { x: x - 7.4, y: y - 5.4, class: 'rappel-signe' }, SIGNES[terrain.effet]));
+    g.append(forme('circle', { cx: x, cy: y, r: 11, class: 'halo' }));
     svg.append(g);
   }
   if (focus) svg.querySelector(`[data-lieu="${focus}"]`)?.focus();

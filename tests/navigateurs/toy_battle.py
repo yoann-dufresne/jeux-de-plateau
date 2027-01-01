@@ -102,7 +102,7 @@ def photos(navigateur, url, options):
     page.click("#quitter")  # rien n'est joue : pas de confirmation
 
     page.locator("#photo-7").set_input_files({"name": "sept.png", "mimeType": "image/png", "buffer": support})
-    expect(page.locator("#mes-images .apercu img")).to_have_count(1)
+    expect(page.locator('#mes-images .apercu img[src^="data:"]')).to_have_count(1)
     page.locator("#photo-1").set_input_files({"name": "faux.png", "mimeType": "image/png", "buffer": b"pas une image"})
     expect(page.locator("#etat-photos")).to_contain_text("Impossible")
 
@@ -142,7 +142,7 @@ def photos(navigateur, url, options):
 
     page.reload()
     page.click("#mes-images summary")
-    expect(page.locator("#mes-images .apercu img")).to_have_count(1)
+    expect(page.locator('#mes-images .apercu img[src^="data:"]')).to_have_count(1)
     expect(page.locator("#retirer-terrain")).to_be_visible()
     page.click("#duo")
     expect(page.locator("#plateau.photo > image")).to_have_count(1)
@@ -168,7 +168,7 @@ def photos(navigateur, url, options):
     page.click("#quitter")
     page.once("dialog", lambda d: d.accept())
     page.click("#tout-retirer")
-    expect(page.locator("#mes-images .apercu img")).to_have_count(0)
+    expect(page.locator('#mes-images .apercu img[src^="data:"]')).to_have_count(0)
     expect(page.locator("#retirer-terrain")).to_be_hidden()
     page.click("#duo")
     expect(page.locator("#plateau.photo")).to_have_count(0)

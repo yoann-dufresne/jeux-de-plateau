@@ -21,7 +21,8 @@ les lit deja. Ce fichier ne contient que ce qui est propre a ce projet.
 - La politique de securite des pages (CSP) interdit les scripts et styles en ligne : la garder.
 - `regles.js` d'un jeu n'accede pas a la page et refuse toute action non permise : l'hote s'en sert pour
   controler ce qui arrive du reseau. `vue()` ne doit contenir aucun secret de l'autre joueur.
-- Toy Battle : ne jamais reprendre les illustrations, les noms de personnages ni les textes de l'editeur.
+- Toy Battle : les troupes portent les noms de l'edition francaise (demande de Yoann). Ne jamais reprendre les
+  illustrations, les repliques ni les textes de l'editeur.
   L'apparence du vrai jeu passe par les photos que le joueur ajoute dans son navigateur (`js/images.js`) ;
   aucune photo ni aucun visuel officiel dans le depot (voir « Apparence » dans le `README.md`).
 - La bataille navale et le puissance 4 viennent des depots `bataille-navale` et `puissance-4` de Yoann, qui

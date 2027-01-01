@@ -53,8 +53,9 @@ La bataille navale a son propre échange (`bataille-navale/js/partie.js`) : chaq
 ## Toy Battle
 
 Adaptation personnelle et non officielle du jeu de Paolo Mori et Alessandro Zucchini, édité par Repos Production.
-Aucun dessin ni texte de l'éditeur n'est repris : les noms des troupes et des terrains, les explications et les
-dessins sont les nôtres. Les forces, effets, liaisons entre bases et médailles sont ceux du jeu.
+Les noms des troupes sont ceux de l'édition française (vérifiés sur l'aide de jeu officielle, liée depuis la
+[page du jeu](https://www.rprod.com/fr/games/toy-battle)). Aucun dessin ni texte de l'éditeur n'est repris : les noms des
+terrains, les explications et les dessins sont les nôtres. Les forces, effets, liaisons entre bases et médailles sont ceux du jeu.
 
 ### Apparence
 
@@ -81,7 +82,7 @@ Points que le livret ne tranche pas, et ce qui est joué ici (`toy-battle/js/reg
 - tous les effets sont facultatifs ;
 - si un même coup donne des régions aux deux camps, le camp dont c'est le tour est servi le premier ;
 - au terrain du volcan, la troupe déplacée peut aller sur toute base voisine, jamais sur un QG ;
-- à la station, le parachutiste ne peut sauter sur une base spéciale que si elle est reliée ;
+- à la station, Crochet ne peut sauter sur une base spéciale que si elle est reliée ;
 - les joueurs échangent leurs couleurs à chaque manche.
 
 ## Essais

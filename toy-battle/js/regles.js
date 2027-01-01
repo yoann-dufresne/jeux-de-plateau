@@ -5,7 +5,7 @@
 //   piocher | poser { piece, lieu } | viser { lieu } | reprendre { force } | accepter | passer
 //
 // Apres une pose, l'effet de la troupe s'applique, puis celui de la base speciale. "etape"
-// dit ce que le jeu attend du camp actif. Avec le Capitaine, toutes les troupes passent
+// dit ce que le jeu attend du camp actif. Avec Cap'taine, toutes les troupes passent
 // d'abord, puis les bases speciales dans l'ordre des poses ("aResoudre").
 
 import { terrainDe } from './terrains.js';
@@ -17,14 +17,14 @@ const MAX_JOURNAL = 40;
 
 // effet : voir appliquerTroupe().
 export const TROUPES = {
-  1: { nom: 'Squelette', effet: 'Vous pouvez piocher 2 troupes.' },
-  2: { nom: 'Capitaine', effet: 'Vous pouvez poser une troupe de plus, avec son effet.' },
-  3: { nom: 'Éléphant', effet: 'Vous pouvez défausser une troupe adverse visible, sur une base voisine.' },
-  4: { nom: 'Parachutiste', effet: 'Se pose sur n\'importe quelle base, même non reliée à votre QG (mais pas sur le QG adverse).' },
-  5: { nom: 'Robot', effet: 'Vous pouvez défausser au hasard une troupe du support adverse.' },
-  6: { nom: 'Licorne', effet: 'Vous pouvez piocher 1 troupe.' },
-  7: { nom: 'Tigre', effet: 'Pas d\'effet, mais seul le joker peut le recouvrir.' },
-  [JOKER]: { nom: 'Canard', effet: 'Joker : recouvre toute troupe, mais toute troupe peut le recouvrir.' },
+  1: { nom: 'Skully', effet: 'Vous pouvez piocher 2 troupes.' },
+  2: { nom: "Cap'taine", effet: 'Vous pouvez poser une troupe de plus, avec son effet.' },
+  3: { nom: 'Mastok', effet: 'Vous pouvez défausser une troupe adverse visible, sur une base voisine.' },
+  4: { nom: 'Crochet', effet: 'Se pose sur n\'importe quelle base, même non reliée à votre QG (mais pas sur le QG adverse).' },
+  5: { nom: 'XB-42', effet: 'Vous pouvez défausser au hasard une troupe du support adverse.' },
+  6: { nom: 'Star', effet: 'Vous pouvez piocher 1 troupe.' },
+  7: { nom: 'Roxy', effet: 'Pas d\'effet, mais seul le joker peut le recouvrir.' },
+  [JOKER]: { nom: 'Kwak', effet: 'Joker : recouvre toute troupe, mais toute troupe peut le recouvrir.' },
 };
 
 export const EFFETS = {

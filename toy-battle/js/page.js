@@ -29,8 +29,8 @@ const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
 
 const ETAPES = {
   tour: 'À vous : piochez, ou posez une troupe.',
-  renfort: 'Capitaine : posez une troupe de plus.',
-  viser: 'Éléphant : touchez la troupe adverse voisine à défausser.',
+  renfort: `${TROUPES[2].nom} : posez une troupe de plus.`,
+  viser: `${TROUPES[3].nom} : touchez la troupe adverse voisine à défausser.`,
   rappel: 'Base spéciale : touchez une de vos autres troupes pour la reprendre.',
   deplacer: 'Base spéciale : touchez la troupe adverse voisine à déplacer.',
   destination: 'Touchez la base où elle va.',
@@ -39,7 +39,7 @@ const ETAPES = {
 
 function questionFacultative({ effet, nombre }) {
   if (effet === 'piocher') return `Piocher ${pluriel(nombre, 'troupe')} de plus ?`;
-  return effet === 'voler' ? 'Robot : défausser au hasard une troupe adverse ?' : 'Base spéciale : geler au hasard une troupe adverse ?';
+  return effet === 'voler' ? `${TROUPES[5].nom} : défausser au hasard une troupe adverse ?` : 'Base spéciale : geler au hasard une troupe adverse ?';
 }
 
 const RAISONS = {
@@ -63,7 +63,7 @@ function texte(vue) {
   return vue.etape.type === 'accepter' ? questionFacultative(vue.etape) : ETAPES[vue.etape.type];
 }
 
-// Une ligne du journal, sans son sujet : "pose Tigre 7".
+// Une ligne du journal, sans son sujet : "pose Roxy 7".
 function phrase(e) {
   const autre = NOMS[1 - e.camp];
   switch (e.type) {
